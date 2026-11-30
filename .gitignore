@@ -35,3 +35,10 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# Local env, dependencies and OS files
+Thumbs.db
+*.log
+.env
+.env.production
+.env.development
