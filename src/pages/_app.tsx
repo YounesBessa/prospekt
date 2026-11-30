@@ -12,7 +12,7 @@ const App = ({ Component, pageProps }: AppProps): JSX.Element => {
     <ThemeProvider theme={main}>
       <Head
         description={
-          "Next Boilerplate is a boilerplate of next and styled components, use this template to start your app."
+          "Prospekt is a CRM dashboard to manage customers, quotes, invoices and notes."
         }
       />
       <GlobalStyle />

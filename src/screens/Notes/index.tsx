@@ -2,6 +2,7 @@ import styled from "styled-components";
 import Sidebar from "@components/Sidebar";
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { API_URL } from "@constants/main";
 
 const Notes: React.FC = () => {
   const [users, setUsers] = useState([
@@ -20,13 +21,13 @@ const Notes: React.FC = () => {
   const mount = true;
   useEffect(() => {
     axios
-      .get("http://localhost:8000/users")
+      .get(`${API_URL}/users`)
       .then((response) => {
         console.log(response.data);
         setUsers(response.data);
       })
       .catch(function (error) {
-        // en cas d’échec de la requête
+        // request failed (e.g. API not running)
         console.log(error);
       });
   }, [mount]);
@@ -123,7 +124,7 @@ const Notes: React.FC = () => {
             <HeadContainer>
               <HeadTitle>Add notes</HeadTitle>
             </HeadContainer>
-            <Form>
+            <Form onSubmit={(e) => e.preventDefault()}>
               <InputContainer>
                 <InputLabel htmlFor="customer-select">User</InputLabel>
                 <Select name="user" id="customer-select">

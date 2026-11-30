@@ -13,7 +13,7 @@ const AddUser: React.FC = () => {
             <FormWrapper>
               <FormTitle>Users</FormTitle>
               <FormContainer>
-                <Form>
+                <Form onSubmit={(e) => e.preventDefault()}>
                   <FormGroup>
                     <RadioContainer>
                       <Radio>

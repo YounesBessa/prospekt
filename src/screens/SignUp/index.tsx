@@ -10,7 +10,7 @@ const SignUp: React.FC = () => {
         <ImageContainer>
           <LogoImage src={Logo} alt="Logo" width={150} />
         </ImageContainer>
-        <Form>
+        <Form onSubmit={(e) => e.preventDefault()}>
           <FormGroup>
             <Title>Who are you?</Title>
             <RadioContainer>

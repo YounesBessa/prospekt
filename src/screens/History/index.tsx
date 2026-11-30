@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import styled from "styled-components";
 import Sidebar from "@components/Sidebar";
 import axios from "axios";
+import { API_URL } from "@constants/main";
 
 const History: React.FC = () => {
   const [userRole, setUserRole] = React.useState("");
@@ -24,9 +25,15 @@ const History: React.FC = () => {
   const mount = true;
   useEffect(() => {
     getCookie();
-    axios.get("http://localhost:8000/invoices").then((res) => {
-      console.log(res.data);
-    });
+    // TODO: the history table below still uses static mock data.
+    axios
+      .get(`${API_URL}/invoices`)
+      .then((res) => {
+        console.log(res.data);
+      })
+      .catch((error) => {
+        console.error("Could not load invoices from the API", error);
+      });
   }, [mount]);
   return (
     <Main>

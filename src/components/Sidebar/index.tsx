@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useRouter } from "next/dist/client/router";
+import { useRouter } from "next/router";
 import styled from "styled-components";
 import Logo from "/public/static/images/logo/logo.png";
 import icn1 from "/public/static/images/icon/icn-1.svg";
@@ -118,7 +118,14 @@ const Sidebar: React.FC = () => {
             {/* <Profile src="" alt=""></Profile> */}
             <Name>User</Name> {/*  +Roles if !== client || prospect  */}
           </LogName>
-          <LogoutContainer href="/signin">
+          <LogoutContainer
+            href="/signin"
+            onClick={() => {
+              // Clear the mock "role" cookie set on the sign-in screen
+              document.cookie =
+                "role=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+            }}
+          >
             <LogoutIcon src={logout} alt="logout" width={24} />
             <LogoutText>Logout</LogoutText>
           </LogoutContainer>

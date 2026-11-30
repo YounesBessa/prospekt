@@ -22,7 +22,7 @@ const SignIn: React.FC = () => {
         <ImageContainer>
           <LogoImage src={Logo} alt="Logo" width={150} />
         </ImageContainer>
-        <Form>
+        <Form onSubmit={(e) => e.preventDefault()}>
           <FormGroup>
             <Title>Email address</Title>
             <TextInput

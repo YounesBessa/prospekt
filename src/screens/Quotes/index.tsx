@@ -18,48 +18,53 @@ const Quotes: React.FC = () => {
       const addItem = document.querySelector(".addItem");
       const containerRow = document.querySelector(".containerRow");
       let i = 1;
-      addItem?.addEventListener("click", () => {
+      const onAddItem = () => {
         i++;
         if (containerRow !== null) {
-          containerRow.innerHTML += ReactDOMServer.renderToString(
-            <>
-              <InputContainer2 className="inputRow">
-                <InputText1
-                  type="text"
-                  placeholder="Website"
-                  id={"name" + i}
-                  name={"name" + i}
-                ></InputText1>
-                <InputSelect2 id={"quantity" + i} name={"quantity" + i}>
-                  {QuantityInput.map((el, i) => {
-                    return (
-                      <option key={i} value={el}>
-                        {el}
-                      </option>
-                    );
-                  })}
-                </InputSelect2>
-                <InputText2
-                  type="text"
-                  placeholder="100"
-                  id={"price" + i}
-                  name={"price" + i}
-                ></InputText2>
-                <InputText3
-                  type="text"
-                  placeholder="20"
-                  id={"vat" + i}
-                  name={"vat" + i}
-                ></InputText3>
-                <RemoveRow>-</RemoveRow>
-              </InputContainer2>
-              <Sep></Sep>
-            </>
+          containerRow.insertAdjacentHTML(
+            "beforeend",
+            ReactDOMServer.renderToString(
+              <>
+                <InputContainer2 className="inputRow">
+                  <InputText1
+                    type="text"
+                    placeholder="Website"
+                    id={"name" + i}
+                    name={"name" + i}
+                  ></InputText1>
+                  <InputSelect2 id={"quantity" + i} name={"quantity" + i}>
+                    {QuantityInput.map((el, i) => {
+                      return (
+                        <option key={i} value={el}>
+                          {el}
+                        </option>
+                      );
+                    })}
+                  </InputSelect2>
+                  <InputText2
+                    type="text"
+                    placeholder="100"
+                    id={"price" + i}
+                    name={"price" + i}
+                  ></InputText2>
+                  <InputText3
+                    type="text"
+                    placeholder="20"
+                    id={"vat" + i}
+                    name={"vat" + i}
+                  ></InputText3>
+                  <RemoveRow>-</RemoveRow>
+                </InputContainer2>
+                <Sep></Sep>
+              </>
+            )
           );
         }
-      });
+      };
+      addItem?.addEventListener("click", onAddItem);
+      return () => addItem?.removeEventListener("click", onAddItem);
     }
-    addFormRow();
+    return addFormRow();
   }, [mount]);
   return (
     <Main>
@@ -191,11 +196,11 @@ const Quotes: React.FC = () => {
             <HeadContainer>
               <HeadTitle>New Quote</HeadTitle>
             </HeadContainer>
-            <FormContainer>
+            <FormContainer onSubmit={(e) => e.preventDefault()}>
               <InputContainer1>
                 <InputName>User</InputName>
-                <InputSelect1>
-                  <option value="" disabled selected>
+                <InputSelect1 defaultValue="">
+                  <option value="" disabled>
                     Select your customer
                   </option>
                 </InputSelect1>
