@@ -4,67 +4,58 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\UserRepository;
-use Doctrine\Persistence\ManagerRegistry;
+use App\Service\JsonInput;
+use App\Service\UserManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
-use DateTimeImmutable;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class UserController extends AbstractController
+#[Route('/api/users')]
+#[IsGranted('ROLE_SALES')]
+final class UserController extends AbstractController
 {
-    #[Route('/users', name: 'app_users', methods: ['GET'])]
-    public function index(UserRepository $userRepository): Response
+    /** GET /api/users?type=customer,prospect&limit=10 (newest first). */
+    #[Route('', methods: ['GET'])]
+    public function list(Request $request, UserRepository $users): JsonResponse
     {
+        $types = array_values(array_intersect(
+            explode(',', (string) $request->query->get('type', 'customer,prospect')),
+            User::TYPES,
+        ));
+        $limit = $request->query->getInt('limit') ?: null;
+        $limit = null === $limit ? null : min(max($limit, 1), 200);
 
-        $users = [];
-        foreach ($userRepository->findAll() as $user) {
-            $users[] = $user->getInfos();
+        return $this->json(array_map(
+            static fn (User $u) => $u->toArray(),
+            $users->findByTypes($types ?: [User::TYPE_CUSTOMER, User::TYPE_PROSPECT], $limit),
+        ));
+    }
+
+    #[Route('/{id<\d+>}', methods: ['GET'])]
+    public function show(int $id, UserRepository $users): JsonResponse
+    {
+        $contact = $users->find($id) ?? throw $this->createNotFoundException('User not found.');
+
+        return $this->json($contact->toArray());
+    }
+
+    /** A salesperson adds a prospect, or a customer (optionally with a password so they can sign in). */
+    #[Route('', methods: ['POST'])]
+    public function create(Request $request, UserManager $manager, #[CurrentUser] User $me): JsonResponse
+    {
+        $in = JsonInput::fromRequest($request);
+        $type = $in->choice('type', [User::TYPE_CUSTOMER, User::TYPE_PROSPECT], User::TYPE_PROSPECT);
+        if (User::TYPE_PROSPECT === $type && null !== $in->string('password')) {
+            $in->fail('password', 'Prospects cannot sign in: leave the password empty.');
         }
-        return $this->json($users, Response::HTTP_OK);
+        $in->validate();
 
+        [$user, $mail] = $manager->create($in, $type, false, $me);
+
+        return $this->json(['user' => $user->toArray(), 'email' => $mail], Response::HTTP_CREATED);
     }
-
-    // trouver userById
-
-    #[Route('/user/{id}', name: 'app_user_id', methods: ['GET'])]
-    public function userById(UserRepository $userRepository, $id): Response
-    {
-        if (!$userRepository->find($id)) {
-            throw $this->createNotFoundException(
-                'No user found with id '.$id
-            );
-        }
-        $user = $userRepository->find($id)->getInfos();
-        return $this->json($user, Response::HTTP_OK);
-
-    }
-    // ajout user
-
-    #[Route('/add/user', name: 'app_add_user', methods: ['POST'])]
-    public function addUser(Request $request, ManagerRegistry $doctrine): Response
-    {
-        dump('ici');
-        $entityManager = $doctrine->getManager();
-        $data = json_decode($request->getContent(), true);
-        $user = new User();
-
-        $user->setType($data['type']);
-        $user->setEmail($data['email']);
-        $user->setTel($data['tel']);
-        $user->setName($data['name']);
-        $user->setPassword($data['password']);
-        $user->setToken($data['token']);
-        $user->setSiret($data['siret']);
-        $user->setVat($data['vat']);
-        $user->setUpdatedAt	($data['updated_at']);
-        $user->setCreatedAt(new \DateTimeImmutable());
-
-        $entityManager->persist($user);
-        $entityManager->flush();
-        return $this->json($user, Response::HTTP_OK);
-
-    }
-
-
 }

@@ -8,144 +8,170 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
-class Invoice
+#[ORM\UniqueConstraint(name: 'uniq_invoice_number', columns: ['number'])]
+class Invoice extends BillingDocument
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    public const STATUSES = ['pending', 'paid', 'canceled'];
 
-    #[ORM\ManyToOne(inversedBy: 'invoicesId')]
-    private ?User $customer_id = null;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private User $customer;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $uuid = null;
+    #[ORM\OneToOne(targetEntity: Quote::class, inversedBy: 'invoice')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Quote $quote = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
-    private ?string $status = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $created_at = null;
+    #[ORM\Column(length: 20)]
+    private string $status = 'pending';
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $due_at = null;
+    private ?\DateTimeImmutable $issuedAt = null;
 
     #[ORM\Column(nullable: true)]
-    private ?\DateTimeImmutable $issued_at = null;
+    private ?\DateTimeImmutable $dueAt = null;
 
-    #[ORM\OneToMany(mappedBy: 'invoice_id', targetEntity: InvoiceItem::class)]
-    private Collection $invoiceItems;
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $paidAt = null;
 
-    public function __construct()
+    /**
+     * Optional external payment link (e.g. created by hand in a payment provider's
+     * dashboard). Prospekt does not process payments itself.
+     */
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $paymentLink = null;
+
+    /** @var Collection<int, InvoiceItem> */
+    #[ORM\OneToMany(targetEntity: InvoiceItem::class, mappedBy: 'invoice', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => 'ASC'])]
+    private Collection $items;
+
+    public function __construct(User $customer)
     {
-        $this->invoiceItems = new ArrayCollection();
+        parent::__construct();
+        $this->customer = $customer;
+        $this->items = new ArrayCollection();
+        $this->issuedAt = $this->createdAt;
+        $this->dueAt = $this->createdAt->modify('+30 days');
     }
 
-    public function getId(): ?int
+    /** Builds an invoice with the same lines as an accepted quote. */
+    public static function fromQuote(Quote $quote): self
     {
-        return $this->id;
+        $invoice = new self($quote->getCustomer());
+        $invoice->quote = $quote;
+        $quote->setInvoice($invoice);
+        foreach ($quote->getItems() as $line) {
+            $invoice->addItem((new InvoiceItem())
+                ->setName($line->getName())
+                ->setDescription($line->getDescription())
+                ->setQuantity($line->getQuantity())
+                ->setUnitPriceCents($line->getUnitPriceCents())
+                ->setVatRate($line->getVatRate()));
+        }
+
+        return $invoice;
     }
 
-    public function getCustomerId(): ?user
+    public function getCustomer(): User
     {
-        return $this->customer_id;
+        return $this->customer;
     }
 
-    public function setCustomerId(?user $customer_id): self
+    public function getQuote(): ?Quote
     {
-        $this->customer_id = $customer_id;
-
-        return $this;
+        return $this->quote;
     }
 
-    public function getUuid(): ?string
-    {
-        return $this->uuid;
-    }
-
-    public function setUuid(?string $uuid): self
-    {
-        $this->uuid = $uuid;
-
-        return $this;
-    }
-
-    public function getStatus(): ?string
+    public function getStatus(): string
     {
         return $this->status;
     }
 
-    public function setStatus(?string $status): self
+    public function setStatus(string $status): static
     {
+        if ('paid' === $status && 'paid' !== $this->status) {
+            $this->paidAt = new \DateTimeImmutable();
+        } elseif ('paid' !== $status) {
+            $this->paidAt = null;
+        }
         $this->status = $status;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
-    {
-        return $this->created_at;
-    }
-
-    public function setCreatedAt(?\DateTimeImmutable $created_at): self
-    {
-        $this->created_at = $created_at;
-
-        return $this;
-    }
-
-    public function getDueAt(): ?\DateTimeImmutable
-    {
-        return $this->due_at;
-    }
-
-    public function setDueAt(?\DateTimeImmutable $due_at): self
-    {
-        $this->due_at = $due_at;
 
         return $this;
     }
 
     public function getIssuedAt(): ?\DateTimeImmutable
     {
-        return $this->issued_at;
+        return $this->issuedAt;
     }
 
-    public function setIssuedAt(?\DateTimeImmutable $issued_at): self
+    public function setIssuedAt(?\DateTimeImmutable $issuedAt): static
     {
-        $this->issued_at = $issued_at;
+        $this->issuedAt = $issuedAt;
 
         return $this;
     }
 
-    /**
-     * @return Collection<int, InvoiceItem>
-     */
-    public function getInvoiceItems(): Collection
+    public function getDueAt(): ?\DateTimeImmutable
     {
-        return $this->invoiceItems;
+        return $this->dueAt;
     }
 
-    public function addInvoiceItem(InvoiceItem $invoiceItem): self
+    public function setDueAt(?\DateTimeImmutable $dueAt): static
     {
-        if (!$this->invoiceItems->contains($invoiceItem)) {
-            $this->invoiceItems->add($invoiceItem);
-            $invoiceItem->setInvoiceId($this);
+        $this->dueAt = $dueAt;
+
+        return $this;
+    }
+
+    public function getPaidAt(): ?\DateTimeImmutable
+    {
+        return $this->paidAt;
+    }
+
+    public function setPaidAt(?\DateTimeImmutable $paidAt): static
+    {
+        $this->paidAt = $paidAt;
+
+        return $this;
+    }
+
+    public function getPaymentLink(): ?string
+    {
+        return $this->paymentLink;
+    }
+
+    public function setPaymentLink(?string $paymentLink): static
+    {
+        $this->paymentLink = $paymentLink;
+
+        return $this;
+    }
+
+    /** @return Collection<int, InvoiceItem> */
+    public function getItems(): Collection
+    {
+        return $this->items;
+    }
+
+    public function addItem(InvoiceItem $item): static
+    {
+        if (!$this->items->contains($item)) {
+            $this->items->add($item);
+            $item->setInvoice($this);
         }
 
         return $this;
     }
 
-    public function removeInvoiceItem(InvoiceItem $invoiceItem): self
+    public function toArray(bool $withItems = false): array
     {
-        if ($this->invoiceItems->removeElement($invoiceItem)) {
-            // set the owning side to null (unless already changed)
-            if ($invoiceItem->getInvoiceId() === $this) {
-                $invoiceItem->setInvoiceId(null);
-            }
-        }
-
-        return $this;
+        return $this->baseArray($withItems) + [
+            'status' => $this->status,
+            'issuedAt' => $this->issuedAt?->format(DATE_ATOM),
+            'dueAt' => $this->dueAt?->format(DATE_ATOM),
+            'paidAt' => $this->paidAt?->format(DATE_ATOM),
+            'paymentLink' => $this->paymentLink,
+            'quoteId' => $this->quote?->getId(),
+        ];
     }
-
 }

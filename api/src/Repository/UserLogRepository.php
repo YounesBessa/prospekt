@@ -2,17 +2,13 @@
 
 namespace App\Repository;
 
+use App\Entity\User;
 use App\Entity\UserLog;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<UserLog>
- *
- * @method UserLog|null find($id, $lockMode = null, $lockVersion = null)
- * @method UserLog|null findOneBy(array $criteria, array $orderBy = null)
- * @method UserLog[]    findAll()
- * @method UserLog[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class UserLogRepository extends ServiceEntityRepository
 {
@@ -21,58 +17,27 @@ class UserLogRepository extends ServiceEntityRepository
         parent::__construct($registry, UserLog::class);
     }
 
-    public function save(UserLog $entity, bool $flush = false): void
+    /**
+     * History visible to a user (everything for sales, entries about themselves for
+     * customers), newest first, optionally filtered on one contact.
+     *
+     * @return UserLog[]
+     */
+    public function findVisibleTo(User $user, ?int $targetId = null, int $limit = 100): array
     {
-        $this->getEntityManager()->persist($entity);
-
-        if ($flush) {
-            $this->getEntityManager()->flush();
+        $qb = $this->createQueryBuilder('l')
+            ->addSelect('t', 'a')
+            ->join('l.target', 't')
+            ->leftJoin('l.author', 'a')
+            ->orderBy('l.createdAt', 'DESC')
+            ->addOrderBy('l.id', 'DESC')
+            ->setMaxResults($limit);
+        if (!$user->isSales()) {
+            $qb->where('l.target = :me')->setParameter('me', $user);
+        } elseif (null !== $targetId) {
+            $qb->where('t.id = :target')->setParameter('target', $targetId);
         }
+
+        return $qb->getQuery()->getResult();
     }
-
-    public function remove(UserLog $entity, bool $flush = false): void
-    {
-        $this->getEntityManager()->remove($entity);
-
-        if ($flush) {
-            $this->getEntityManager()->flush();
-        }
-    }
-
-    public function getLogByTargetId($id){
-        $conn = $this->getEntityManager()->getConnection();
-        $sql = '
-            SELECT * FROM user_log u
-            WHERE u.target_id_id =  :id 
-            ';
-        $stmt = $conn->prepare($sql);
-        $resultSet = $stmt->executeQuery(['id' => $id]);
-
-        return $resultSet->fetchAllAssociative();
-    }
-
-//    /**
-//     * @return UserLog[] Returns an array of UserLog objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('u.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?UserLog
-//    {
-//        return $this->createQueryBuilder('u')
-//            ->andWhere('u.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

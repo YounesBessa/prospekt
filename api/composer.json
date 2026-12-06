@@ -4,33 +4,40 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "doctrine/doctrine-bundle": "^2.8",
-        "doctrine/doctrine-migrations-bundle": "^3.2",
-        "doctrine/orm": "^2.14",
-        "stripe/stripe-php": "^10.4",
-        "symfony/console": "6.2.*",
-        "symfony/dotenv": "6.2.*",
-        "symfony/flex": "^2.2",
-        "symfony/framework-bundle": "6.2.*",
-        "symfony/http-foundation": "6.2.*",
-        "symfony/runtime": "6.2.*",
-        "symfony/security-bundle": "6.1.*",
-        "symfony/twig-bundle": "6.1.*",
-        "symfony/yaml": "6.2.*"
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.8",
+        "nelmio/cors-bundle": "^2.6",
+        "symfony/console": "7.4.*",
+        "symfony/dotenv": "7.4.*",
+        "symfony/flex": "^2",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/mailer": "7.4.*",
+        "symfony/monolog-bundle": "^4.1",
+        "symfony/rate-limiter": "7.4.*",
+        "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
+        "symfony/yaml": "7.4.*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.5",
+        "symfony/browser-kit": "7.4.*",
+        "symfony/css-selector": "7.4.*"
     },
     "config": {
         "allow-plugins": {
+            "php-http/discovery": true,
             "symfony/flex": true,
             "symfony/runtime": true
         },
-        "optimize-autoloader": true,
-        "preferred-install": {
-            "*": "dist"
-        },
-        "sort-packages": true
+        "bump-after-update": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.4.99"
+        }
     },
     "autoload": {
         "psr-4": {
@@ -49,7 +56,8 @@
         "symfony/polyfill-php73": "*",
         "symfony/polyfill-php74": "*",
         "symfony/polyfill-php80": "*",
-        "symfony/polyfill-php81": "*"
+        "symfony/polyfill-php81": "*",
+        "symfony/polyfill-php82": "*"
     },
     "scripts": {
         "auto-scripts": {
@@ -68,12 +76,8 @@
     },
     "extra": {
         "symfony": {
-            "allow-contrib": true,
-            "require": "6.1.*",
-            "docker": true
+            "allow-contrib": "true",
+            "require": "7.4.*"
         }
-    },
-    "require-dev": {
-        "symfony/maker-bundle": "^1.48"
     }
 }

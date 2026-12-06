@@ -1,48 +1,37 @@
-# Dockerfile
+# Prospekt API: Symfony 7.4 on PHP 8.4 + Apache.
+FROM composer:2 AS composer
 
-FROM silarhi/php-apache:8.1-symfony
+FROM php:8.4-apache
 
-# 2nd stage : build the real app container
-EXPOSE 80
-EXPOSE 443
+RUN apt-get update -qq \
+    && apt-get install -qy --no-install-recommends libicu-dev libzip-dev unzip \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl opcache zip \
+    && rm -rf /var/lib/apt/lists/* \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    # variables_order=EGPCS exposes the container environment (APP_SECRET, DATABASE_URL...)
+    # to PHP under Apache, so real environment variables win over the defaults of .env.
+    && printf 'expose_php=0\nvariables_order=EGPCS\nopcache.validate_timestamps=0\nopcache.memory_consumption=128\n' > "$PHP_INI_DIR/conf.d/prospekt.ini" \
+    && printf 'ServerName localhost\nServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-enabled/zz-prospekt.conf
+
+COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY apache.conf /etc/apache2/sites-available/000-default.conf
+
+ENV APP_ENV=prod \
+    APP_DEBUG=0 \
+    COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
 
-# Default APP_VERSION, real version will be given by the CD server
-ARG APP_VERSION=dev
-ARG GIT_COMMIT=master
-ENV APP_VERSION="${APP_VERSION}"
-ENV GIT_COMMIT="${GIT_COMMIT}"
+# Dependencies first, for better layer caching.
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-autoloader --no-progress
 
-RUN apt-get update -qq && \
-    apt-get install -qy \
-		libssl-dev \
-		pkg-config \
-    libmagickwand-dev \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev
+COPY . .
+RUN composer dump-autoload --no-dev --classmap-authoritative \
+    && composer dump-env prod \
+    && php bin/console cache:warmup \
+    && chown -R www-data:www-data var \
+    && chmod +x docker-entrypoint.sh
 
-RUN docker-php-ext-configure gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/ && \
-    git clone https://github.com/Imagick/imagick && \
-    cd imagick && \
-    phpize && ./configure && make && make install && \
-    cd .. && rm -Rf imagick && \
-    docker-php-ext-install gd exif && \
-    docker-php-ext-enable imagick
-
-
-COPY apache.conf /etc/apache2/sites-available/000-default.conf
-RUN a2enmod rewrite
-
-COPY . /app
-
-RUN chmod +x bin/console
-RUN chown root:root bin/console
-RUN mkdir -p var && \
-    APP_ENV=prod composer install --prefer-dist --optimize-autoloader --classmap-authoritative --no-interaction --no-ansi --no-dev --no-plugins --no-scripts && \
-    # We don't use DotEnv component as docker-compose will provide real environment variables
-    echo "<?php return [];" > .env.local.php && \
-    mkdir -p var/storage && \
-    chown -R www-data:www-data var && \
-    # Reduce container size
-    rm -rf .git assets /root/.composer /tmp/*
+EXPOSE 80
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["apache2-foreground"]
