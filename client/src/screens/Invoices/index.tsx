@@ -1,654 +1,241 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
-import Sidebar from "@components/Sidebar";
+import AppLayout from "@components/AppLayout";
+import {
+  Alert,
+  AsyncBlock,
+  Button,
+  Card,
+  CardHeader,
+  Empty,
+  Field,
+  Form,
+  Grid,
+  Input,
+  PageHeader,
+  PageTitle,
+  Select,
+  Status,
+  Subtitle,
+} from "@components/ui";
+import { customerLabel, InvoicesTable } from "@components/Lists";
+import { useAuth } from "@context/AuthContext";
+import useApi from "@hooks/useApi";
+import api, { errorMessage, fieldErrors } from "@services/api";
+import { formatDate, formatMoney } from "@utils/format";
+import type { Invoice, InvoiceStatus } from "@typeDefs/api";
 
-const Invoices: React.FC = () => {
-  const [userRole, setUserRole] = React.useState("");
+const InvoiceEditor: React.FC<{
+  invoice: Invoice;
+  onSaved: () => void;
+}> = ({ invoice, onSaved }) => {
+  const [status, setStatus] = useState<InvoiceStatus>(invoice.status);
+  const [paymentLink, setPaymentLink] = useState(invoice.paymentLink ?? "");
+  const [dueAt, setDueAt] = useState(invoice.dueAt?.slice(0, 10) ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  function getCookie() {
-    const name = "role";
-    const decodedCookie = decodeURIComponent(document.cookie);
-    const ca = decodedCookie.split(";");
-    for (let i = 0; i < ca.length; i++) {
-      let c = ca[i];
-      while (c.charAt(0) === " ") {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) === 0) {
-        setUserRole(c.split("=")[1]);
-      }
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setErrors({});
+    setSaved(false);
+    try {
+      await api.patch(`/invoices/${invoice.id}`, {
+        status,
+        paymentLink: paymentLink.trim() || null,
+        dueAt: dueAt || null,
+      });
+      setSaved(true);
+      onSaved();
+    } catch (err) {
+      setError(errorMessage(err));
+      setErrors(fieldErrors(err));
+    } finally {
+      setBusy(false);
     }
-    return false;
-  }
-  const mount = true;
-  useEffect(() => {
-    // The role cookie only exists in the browser, so it is read after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    getCookie();
-  }, [mount]);
+  };
+
   return (
-    <Main>
-      <Sidebar></Sidebar>
-      <Container>
-        <Title>Invoices</Title>
-        <CardsContainer>
-          {(() => {
-            if (userRole === "Sales") {
-              return (
-                <InvoicesContainer>
-                  <HeadContainer>
-                    <HeadTitle>Invoices</HeadTitle>
-                    <HeadButton href="/notes">Add notes</HeadButton>
-                  </HeadContainer>
-                  <ArrayContainer>
-                    <HeadRow>
-                      <FirstTitle>#ID</FirstTitle>
-                      <SecondTitle>Customers</SecondTitle>
-                      <ThirdTitle>Status</ThirdTitle>
-                      <FourthTitle>Amount</FourthTitle>
-                      <SixthTitle>Date</SixthTitle>
-                    </HeadRow>
-                    <ContainerRow>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                    </ContainerRow>
-                  </ArrayContainer>
-                </InvoicesContainer>
-              );
-            } else {
-              return (
-                <InvoicesContainer>
-                  <HeadContainer>
-                    <HeadTitle>Invoices</HeadTitle>
-                    <HeadButton href="/notes">Add notes</HeadButton>
-                  </HeadContainer>
-                  <ArrayContainer>
-                    <HeadRow>
-                      <FirstTitle>#ID</FirstTitle>
-                      <SecondTitle>Sales</SecondTitle>
-                      <ThirdTitle>Status</ThirdTitle>
-                      <FourthTitle>Amount</FourthTitle>
-                      <FifthTitle>Payment</FifthTitle>
-                      <SixthTitle>Date</SixthTitle>
-                    </HeadRow>
-                    <ContainerRow>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#4824</FirstContent>
-                        <SecondContent>Phillip</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>199.50$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#1505</FirstContent>
-                        <SecondContent>Lipshutz</SecondContent>
-                        <ThirdContent data-status="canceled">
-                          Canceled
-                        </ThirdContent>
-                        <FourthContent>2470.49$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6157</FirstContent>
-                        <SecondContent>Dos Santos</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>57.04$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#6940</FirstContent>
-                        <SecondContent>Workman</SecondContent>
-                        <ThirdContent data-status="pending">
-                          Pending
-                        </ThirdContent>
-                        <FourthContent>3778$</FourthContent>
-                        <FifthContent href="">Stripe</FifthContent>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                      <Sep></Sep>
-                      <ContentRow>
-                        <FirstContent>#3591</FirstContent>
-                        <SecondContent>Schleifer</SecondContent>
-                        <ThirdContent data-status="paid">Paid</ThirdContent>
-                        <FourthContent>248.27$</FourthContent>
-                        <FifthContent2></FifthContent2>
-                        <SixthContent>18/11/2022</SixthContent>
-                      </ContentRow>
-                    </ContainerRow>
-                  </ArrayContainer>
-                </InvoicesContainer>
-              );
-            }
-          })()}
-        </CardsContainer>
-      </Container>
-    </Main>
+    <Form onSubmit={submit}>
+      {error && <Alert tone="error">{error}</Alert>}
+      {saved && <Alert tone="success">Invoice updated.</Alert>}
+      <Field label="Status" error={errors.status}>
+        <Select
+          value={status}
+          onChange={(e) => setStatus(e.target.value as InvoiceStatus)}
+        >
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="canceled">Canceled</option>
+        </Select>
+      </Field>
+      <Field label="Due date" error={errors.dueAt}>
+        <Input
+          type="date"
+          value={dueAt}
+          onChange={(e) => setDueAt(e.target.value)}
+        />
+      </Field>
+      <Field
+        label="Payment link (optional, e.g. a link from your payment provider)"
+        error={errors.paymentLink}
+      >
+        <Input
+          type="url"
+          placeholder="https://pay.example.com/inv-2026-001"
+          value={paymentLink}
+          onChange={(e) => setPaymentLink(e.target.value)}
+          aria-invalid={!!errors.paymentLink}
+        />
+      </Field>
+      <Button type="submit" disabled={busy}>
+        {busy ? "Saving…" : "Save invoice"}
+      </Button>
+    </Form>
   );
 };
 
-const Main = styled.main`
-  overflow: hidden;
-`;
-
-const Container = styled.div`
-  margin-left: 245px;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  width: calc(100% - 245px);
-  padding: 32px 24px;
-`;
-
-const Title = styled.h1`
-  width: 100%;
-  max-width: 1376px;
-  margin: auto;
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.h1};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-`;
-
-const CardsContainer = styled.div`
-  padding-top: 24px;
-  height: calc(100vh - 144px);
-  width: 100%;
-  max-width: 1376px;
-  margin: auto;
-  display: flex;
-  gap: 24px;
-`;
-
-const HeadContainer = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const HeadTitle = styled.h2`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.h2};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.secondary1};
-`;
-
-const HeadButton = styled.a`
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  width: 120px;
-  height: 40px;
-  background-color: #1a72f8;
-  border-radius: 20px;
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  text-align: center;
-  border: none;
-  cursor: pointer;
-`;
-
-const Sep = styled.div`
-  flex-shrink: 0;
-  width: calc(100% - 8px);
-  height: 1px;
-  background-color: ${({ theme }) => theme.colors.greyscale2};
-  opacity: 0.1;
-`;
-
-const ContainerRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  &::-webkit-scrollbar {
-    width: 4px;
+const PayLink: React.FC<{ invoice: Invoice }> = ({ invoice }) => {
+  if (invoice.status !== "pending") {
+    return (
+      <Muted>
+        {invoice.status === "paid" ? formatDate(invoice.paidAt) : "—"}
+      </Muted>
+    );
   }
-  &::-webkit-scrollbar-track {
-    border-radius: 2px;
+  if (!invoice.paymentLink) {
+    return <Muted>Bank transfer</Muted>;
   }
-  &::-webkit-scrollbar-thumb {
-    background-color: #494a57;
-    border-radius: 2px;
+  return (
+    <a href={invoice.paymentLink} target="_blank" rel="noopener noreferrer">
+      Pay online <i className="ri-external-link-line" />
+    </a>
+  );
+};
+
+const Invoices: React.FC = () => {
+  const { user } = useAuth();
+  const { data, error, loading, reload } = useApi<Invoice[]>(
+    user ? "/invoices" : null
+  );
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const sales = user?.type === "sales";
+  const selected = data?.find((i) => i.id === selectedId) ?? null;
+
+  return (
+    <AppLayout title="Invoices">
+      <PageHeader>
+        <div>
+          <PageTitle>Invoices</PageTitle>
+          <Subtitle>
+            {sales
+              ? "Select an invoice to update its status, due date or payment link."
+              : "Your invoices and how to pay them."}
+          </Subtitle>
+        </div>
+      </PageHeader>
+      <Grid
+        $columns={sales ? "minmax(0, 1.7fr) minmax(0, 1fr)" : "minmax(0, 1fr)"}
+      >
+        <Card>
+          <CardHeader title="All invoices" />
+          <AsyncBlock
+            loading={loading}
+            error={error}
+            empty={!data?.length}
+            emptyText="No invoices yet."
+          >
+            {data && (
+              <Clickable>
+                <InvoicesTable
+                  invoices={data}
+                  showCustomer={sales}
+                  maxHeight="70vh"
+                  actions={(invoice) =>
+                    sales ? (
+                      <Button
+                        $small
+                        $variant={
+                          invoice.id === selectedId ? "primary" : "ghost"
+                        }
+                        onClick={() => setSelectedId(invoice.id)}
+                      >
+                        Manage
+                      </Button>
+                    ) : (
+                      <PayLink invoice={invoice} />
+                    )
+                  }
+                />
+              </Clickable>
+            )}
+          </AsyncBlock>
+        </Card>
+        {sales && (
+          <Card>
+            {selected ? (
+              <>
+                <CardHeader title={selected.number} />
+                <Summary>
+                  <span>Customer</span>
+                  <strong>{customerLabel(selected.customer)}</strong>
+                  <span>Issued</span>
+                  <strong>{formatDate(selected.issuedAt)}</strong>
+                  <span>Amount</span>
+                  <strong>{formatMoney(selected.totalCents)}</strong>
+                  <span>Status</span>
+                  <div>
+                    <Status status={selected.status} />
+                  </div>
+                </Summary>
+                <InvoiceEditor
+                  key={selected.id}
+                  invoice={selected}
+                  onSaved={reload}
+                />
+              </>
+            ) : (
+              <>
+                <CardHeader title="Manage" />
+                <Empty>Choose “Manage” on an invoice to edit it.</Empty>
+              </>
+            )}
+          </Card>
+        )}
+      </Grid>
+    </AppLayout>
+  );
+};
+
+const Clickable = styled.div`
+  td:last-child a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
   }
 `;
 
-const InvoicesContainer = styled.div`
-  width: 100%;
-  border-radius: 24px;
-  background-color: ${({ theme }) => theme.colors.bg2};
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  animation: appear1 2s cubic-bezier(0.355, 0, 0.325, 1);
-  @keyframes appear1 {
-    0% {
-      transform: translateY(-15px);
-      opacity: 0;
-    }
-    20% {
-      transform: translateY(0px);
-      opacity: 1;
-    }
-  }
-`;
-
-const ArrayContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: calc(100% - 64px);
-  margin-top: 24px;
-`;
-
-const HeadRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const FirstTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 10%;
-`;
-
-const SecondTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 15%;
-`;
-
-const ThirdTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 10%;
-`;
-
-const FourthTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 10%;
-`;
-
-const FifthTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 10%;
-`;
-
-const SixthTitle = styled.h3`
-  font-family: ${({ theme }) => theme.family.primary};
-  font-size: ${({ theme }) => theme.size.big};
-  font-weight: ${({ theme }) => theme.weight.bold};
-  color: ${({ theme }) => theme.colors.greyscale1};
-  width: 10%;
-`;
-
-const ContentRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const FirstContent = styled.span`
-  font-family: ${({ theme }) => theme.family.secondary};
-  font-size: ${({ theme }) => theme.size.big};
+const Muted = styled.span`
   color: ${({ theme }) => theme.colors.greyscale5};
-  width: 10%;
 `;
 
-const SecondContent = styled.span`
+const Summary = styled.div`
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 20px;
+  margin-bottom: 24px;
   font-family: ${({ theme }) => theme.family.secondary};
   font-size: ${({ theme }) => theme.size.medium};
-  color: ${({ theme }) => theme.colors.greyscale2};
-  width: 15%;
-`;
-
-const ThirdContent = styled.span`
-  font-family: ${({ theme }) => theme.family.secondary};
-  font-size: ${({ theme }) => theme.size.medium};
-  color: ${({ theme }) => theme.colors.greyscale5};
-  width: 10%;
-  &[data-status="paid"] {
-    position: relative;
-    padding-left: 20px;
-    color: ${({ theme }) => theme.colors.status1};
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      background-color: ${({ theme }) => theme.colors.status1};
-      border-radius: 50%;
-      transform: translate(0, -50%);
-    }
+  span {
+    color: ${({ theme }) => theme.colors.greyscale5};
   }
-  &[data-status="pending"] {
-    position: relative;
-    padding-left: 20px;
-    color: ${({ theme }) => theme.colors.status2};
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      background-color: ${({ theme }) => theme.colors.status2};
-      border-radius: 50%;
-      transform: translate(0, -50%);
-    }
+  strong {
+    color: ${({ theme }) => theme.colors.greyscale2};
   }
-  &[data-status="canceled"] {
-    position: relative;
-    padding-left: 20px;
-    color: ${({ theme }) => theme.colors.status3};
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 50%;
-      width: 8px;
-      height: 8px;
-      background-color: ${({ theme }) => theme.colors.status3};
-      border-radius: 50%;
-      transform: translate(0, -50%);
-    }
-  }
-`;
-
-const FourthContent = styled.span`
-  font-family: ${({ theme }) => theme.family.secondary};
-  font-size: ${({ theme }) => theme.size.medium};
-  color: ${({ theme }) => theme.colors.greyscale4};
-  width: 10%;
-`;
-
-const FifthContent = styled.a`
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  height: 40px;
-  width: 10%;
-  font-family: ${({ theme }) => theme.family.secondary};
-  font-size: ${({ theme }) => theme.size.medium};
-  color: ${({ theme }) => theme.colors.greyscale2};
-  background-color: ${({ theme }) => theme.colors.primary1};
-  border-radius: 20px;
-`;
-
-const FifthContent2 = styled.div`
-  visibility: hidden;
-  opacity: 0;
-  height: 40px;
-  width: 10%;
-`;
-
-const SixthContent = styled.span`
-  font-family: ${({ theme }) => theme.family.secondary};
-  font-size: ${({ theme }) => theme.size.medium};
-  color: ${({ theme }) => theme.colors.greyscale5};
-  width: 10%;
 `;
 
 export default Invoices;

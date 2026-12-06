@@ -1,5 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/router";
+import NextLink from "next/link";
+import Image from "next/image";
 import styled from "styled-components";
 import Logo from "/public/static/images/logo/logo.png";
 import icn1 from "/public/static/images/icon/icn-1.svg";
@@ -9,228 +11,257 @@ import icn4 from "/public/static/images/icon/icn-4.svg";
 import icn5 from "/public/static/images/icon/icn-5.svg";
 import icn6 from "/public/static/images/icon/icn-6.svg";
 import icn7 from "/public/static/images/icon/icn-7.svg";
-import logout from "/public/static/images/icon/logout.svg";
-import Image from "next/image";
-import Link from "@components/Layout/Link";
+import logoutIcon from "/public/static/images/icon/logout.svg";
+import { useAuth } from "@context/AuthContext";
+import { Avatar } from "@components/ui";
+import { initials } from "@utils/format";
+import type { UserType } from "@typeDefs/api";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof icn1;
+  roles: UserType[];
+}
+
+export const NAV: NavItem[] = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: icn1,
+    roles: ["sales", "customer"],
+  },
+  { href: "/add-user", label: "Add user", icon: icn2, roles: ["sales"] },
+  { href: "/users", label: "Users", icon: icn3, roles: ["sales"] },
+  {
+    href: "/history",
+    label: "History",
+    icon: icn4,
+    roles: ["sales", "customer"],
+  },
+  {
+    href: "/quotes",
+    label: "Quotes",
+    icon: icn5,
+    roles: ["sales", "customer"],
+  },
+  {
+    href: "/invoices",
+    label: "Invoices",
+    icon: icn6,
+    roles: ["sales", "customer"],
+  },
+  { href: "/notes", label: "Notes", icon: icn7, roles: ["sales"] },
+];
 
 const Sidebar: React.FC = () => {
   const router = useRouter();
   const { pathname } = router;
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
 
-  const [userRole, setUserRole] = React.useState("");
-
-  function getCookie() {
-    const name = "role";
-    const decodedCookie = decodeURIComponent(document.cookie);
-    const ca = decodedCookie.split(";");
-    for (let i = 0; i < ca.length; i++) {
-      let c = ca[i];
-      while (c.charAt(0) === " ") {
-        c = c.substring(1);
-      }
-      if (c.indexOf(name) === 0) {
-        setUserRole(c.split("=")[1]);
-        return true;
-      }
-    }
-    return false;
-  }
-  const mount = true;
-  useEffect(() => {
-    // The role cookie only exists in the browser, so it is read after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    getCookie();
-  }, [mount]);
+  const items = NAV.filter((item) => user && item.roles.includes(user.type));
+  const isActive = (href: string) =>
+    pathname === href || (href === "/quotes" && pathname === "/quote");
 
   return (
     <Container>
-      <Content>
-        <ImageContainer>
-          <LogoImage src={Logo} alt="Logo" width={150} />
-        </ImageContainer>
-        {(() => {
-          if (userRole === "Sales") {
-            return (
-              <LinkContainer>
-                <NavLink href="/dashboard" active={pathname === "/dashboard"}>
-                  <LinkIcon src={icn1} alt="icn-1" width={24} />
-                  <LinkText>Dashboard</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/add-user" active={pathname === "/add-user"}>
-                  <LinkIcon src={icn2} alt="icn-2" width={24} />
-                  <LinkText>Add user</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/users" active={pathname === "/users"}>
-                  <LinkIcon src={icn3} alt="icn-3" width={24} />
-                  <LinkText>Users</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/history" active={pathname === "/history"}>
-                  <LinkIcon src={icn4} alt="icn-4" width={24} />
-                  <LinkText>History</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/quotes" active={pathname === "/quotes"}>
-                  <LinkIcon src={icn5} alt="icn-5" width={24} />
-                  <LinkText>Quotes</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/invoices" active={pathname === "/invoices"}>
-                  <LinkIcon src={icn6} alt="icn-6" width={24} />
-                  <LinkText>Invoices</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/notes" active={pathname === "/notes"}>
-                  <LinkIcon src={icn7} alt="icn-7" width={24} />
-                  <LinkText>Notes</LinkText>
-                </NavLink>
-              </LinkContainer>
-            );
-          } else {
-            return (
-              <LinkContainer>
-                <NavLink href="/dashboard" active={pathname === "/dashboard"}>
-                  <LinkIcon src={icn1} alt="icn-1" width={24} />
-                  <LinkText>Dashboard</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/history" active={pathname === "/history"}>
-                  <LinkIcon src={icn4} alt="icn-4" width={24} />
-                  <LinkText>History</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/invoices" active={pathname === "/invoices"}>
-                  <LinkIcon src={icn6} alt="icn-6" width={24} />
-                  <LinkText>Invoices</LinkText>
-                </NavLink>
-                <Sep></Sep>
-                <NavLink href="/notes" active={pathname === "/notes"}>
-                  <LinkIcon src={icn7} alt="icn-7" width={24} />
-                  <LinkText>Notes</LinkText>
-                </NavLink>
-              </LinkContainer>
-            );
-          }
-        })()}
-        <LogContainer>
-          <LogName>
-            <Circle></Circle>
-            {/* <Profile src="" alt=""></Profile> */}
-            <Name>User</Name> {/*  +Roles if !== client || prospect  */}
-          </LogName>
-          <LogoutContainer
-            href="/signin"
-            onClick={() => {
-              // Clear the mock "role" cookie set on the sign-in screen
-              document.cookie =
-                "role=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-            }}
-          >
-            <LogoutIcon src={logout} alt="logout" width={24} />
-            <LogoutText>Logout</LogoutText>
-          </LogoutContainer>
-        </LogContainer>
-      </Content>
+      <TopBar>
+        <NextLink href="/dashboard" aria-label="Prospekt dashboard">
+          <LogoImage src={Logo} alt="Prospekt" width={140} priority />
+        </NextLink>
+        <MenuButton
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <i className={open ? "ri-close-line" : "ri-menu-line"} />
+        </MenuButton>
+      </TopBar>
+      <Drawer data-open={open}>
+        <Nav>
+          {items.map((item) => (
+            <NavLink
+              key={item.href}
+              href={item.href}
+              data-active={isActive(item.href)}
+              onClick={() => setOpen(false)}
+            >
+              <Image src={item.icon} alt="" width={22} height={22} />
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </Nav>
+        {user && (
+          <Account>
+            <Who>
+              <Avatar $size={36}>{initials(user.name)}</Avatar>
+              <div>
+                <Name>{user.name}</Name>
+                <Role>{user.type === "sales" ? "Sales" : "Customer"}</Role>
+              </div>
+            </Who>
+            <Logout
+              type="button"
+              onClick={async () => {
+                await logout();
+                router.push("/signin");
+              }}
+            >
+              <Image src={logoutIcon} alt="" width={22} height={22} />
+              Logout
+            </Logout>
+          </Account>
+        )}
+      </Drawer>
     </Container>
   );
 };
 
-const Container = styled.div`
+const Container = styled.aside`
   position: fixed;
+  z-index: 10;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
   width: 245px;
   height: 100vh;
-  padding: 32px;
+  padding: 32px 28px;
   border-top-right-radius: 24px;
   border-bottom-right-radius: 24px;
   background-color: ${({ theme }) => theme.colors.primary1};
-`;
-
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-`;
-
-const ImageContainer = styled.div`
-  width: 100%;
-  display: flex;
-  height: unset;
-`;
-
-const LogoImage = styled(Image)`
-  object-fit: contain;
-  height: unset;
-`;
-
-const LinkContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const NavLink = styled(Link)<{ active: boolean }>`
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  opacity: ${({ active }) => (active ? 1 : 0.5)};
-  &:not(:first-child) {
-    padding-top: 20px;
+  @media (max-width: 900px) {
+    width: 100%;
+    height: auto;
+    padding: 14px 20px;
+    border-radius: 0 0 20px 20px;
   }
 `;
 
-const Sep = styled.div`
-  width: 100%;
-  height: 1px;
-  background-color: ${({ theme }) => theme.colors.greyscale2};
-  opacity: 0.1;
-`;
-const LinkIcon = styled(Image)``;
-
-const LinkText = styled.span`
-  color: ${({ theme }) => theme.colors.greyscale1};
+const TopBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  a {
+    display: flex;
+  }
 `;
 
-const LogContainer = styled.div`
+const LogoImage = styled(Image)`
+  height: auto;
+`;
+
+const MenuButton = styled.button`
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  @media (max-width: 900px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+
+const Drawer = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: 48px;
+  @media (max-width: 900px) {
+    display: none;
+    margin-top: 16px;
+    gap: 24px;
+    &[data-open="true"] {
+      display: flex;
+    }
+  }
+`;
+
+const Nav = styled.nav`
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 6px;
 `;
 
-const LogName = styled.div`
+const NavLink = styled(NextLink)`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  font-family: ${({ theme }) => theme.family.primary};
+  font-size: ${({ theme }) => theme.size.big};
+  font-weight: ${({ theme }) => theme.weight.medium};
+  color: ${({ theme }) => theme.colors.greyscale1};
+  opacity: 0.6;
+  &:hover {
+    opacity: 1;
+  }
+  &[data-active="true"] {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.16);
+  }
+`;
+
+const Account = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+`;
+
+const Who = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  ${Avatar} {
+    background: rgba(255, 255, 255, 0.2);
+  }
+`;
+
+const Name = styled.p`
+  overflow: hidden;
+  max-width: 140px;
+  font-family: ${({ theme }) => theme.family.primary};
+  font-weight: ${({ theme }) => theme.weight.bold};
+  color: ${({ theme }) => theme.colors.greyscale1};
+  white-space: nowrap;
+  text-overflow: ellipsis;
+`;
+
+const Role = styled.p`
+  margin-top: 2px;
+  font-family: ${({ theme }) => theme.family.secondary};
+  font-size: ${({ theme }) => theme.size.small};
+  color: rgba(255, 255, 255, 0.7);
+`;
+
+const Logout = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 20px;
-`;
-
-const Circle = styled.div`
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background-color: ${({ theme }) => theme.colors.greyscale2};
-`;
-
-// const Profile = styled(Image)``;
-
-const Name = styled.span`
+  gap: 16px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  font-family: ${({ theme }) => theme.family.primary};
+  font-size: ${({ theme }) => theme.size.big};
   color: ${({ theme }) => theme.colors.greyscale1};
-`;
-
-const LogoutContainer = styled.a`
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-`;
-
-const LogoutIcon = styled(Image)``;
-
-const LogoutText = styled.span`
-  color: ${({ theme }) => theme.colors.greyscale1};
+  cursor: pointer;
+  opacity: 0.8;
+  &:hover {
+    opacity: 1;
+  }
 `;
 
 export default Sidebar;

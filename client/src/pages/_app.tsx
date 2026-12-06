@@ -11,6 +11,7 @@ import {
   ThemeProvider,
 } from "styled-components";
 import main from "@services/themes/main";
+import { AuthProvider } from "@context/AuthContext";
 
 // styled-components v6 no longer filters props before passing them to the DOM.
 // Restore the v5 behaviour: only forward valid HTML attributes to DOM elements,
@@ -28,7 +29,9 @@ const App = ({ Component, pageProps }: AppProps): React.JSX.Element => {
           }
         />
         <GlobalStyle />
-        <Component {...pageProps} />
+        <AuthProvider>
+          <Component {...pageProps} />
+        </AuthProvider>
       </ThemeProvider>
     </StyleSheetManager>
   );

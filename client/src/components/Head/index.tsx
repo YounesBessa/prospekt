@@ -56,8 +56,6 @@ const Head: React.FC<Props> = ({
           ],
         },
         twitter: {
-          handle: "@onruntime",
-          site: "@onruntime",
           cardType: "summary_large_image",
         },
         languageAlternates: [
@@ -70,9 +68,15 @@ const Head: React.FC<Props> = ({
         additionalMetaTags: [
           {
             property: "keywords",
-            content: `onruntime, studio, ${
-              keywords ? `, ${keywords.join(", ").toLowerCase()}` : ""
-            }`,
+            content: [
+              "crm",
+              "prospects",
+              "quotes",
+              "invoices",
+              ...(keywords ?? []),
+            ]
+              .join(", ")
+              .toLowerCase(),
           },
           {
             name: "viewport",
