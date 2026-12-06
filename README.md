@@ -17,6 +17,10 @@ A small CRM for sales teams: follow prospects and customers, build quotes line b
 - **History & notes**: every call, e-mail, quote and payment is logged per contact.
 - **Dashboard** with open quotes, unpaid invoices, latest contacts and activity; responsive down to phone width.
 
+| Landing | Quote | Mobile |
+| --- | --- | --- |
+| ![Landing page](docs/screenshots/landing.png) | ![A quote](docs/screenshots/quote.png) | ![Dashboard on a phone](docs/screenshots/mobile-dashboard.png) |
+
 ## Tech stack
 
 **PHP 8.4 · Symfony 7.4 LTS · Doctrine ORM 3 · MariaDB 11.8 · Next.js 16 · React 19 · TypeScript · styled-components**
