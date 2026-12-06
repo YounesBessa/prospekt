@@ -1,0 +1,52 @@
+# Whole Prospekt demo (API + database + client) with one command:
+#   cp .env.example .env   # then set real secrets
+#   docker compose -f compose.demo.yaml up -d --build
+# Client: http://localhost:4180  ·  API: http://localhost:4181/api/health
+name: prospekt-demo
+
+services:
+  database:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: prospekt
+      MARIADB_USER: prospekt
+      MARIADB_PASSWORD: ${DB_PASSWORD:-prospekt}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change-me-root}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      APP_SECRET: ${APP_SECRET:-change-me-to-a-long-random-string}
+      APP_DEMO: ${APP_DEMO:-1}
+      DATABASE_URL: mysql://prospekt:${DB_PASSWORD:-prospekt}@database:3306/prospekt?serverVersion=11.8.2-MariaDB&charset=utf8mb4
+      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+    ports:
+      - "${API_PORT:-4181}:80"
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      args:
+        # Inlined at build time: the URL the *browser* uses to reach the API.
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:4181}
+    depends_on:
+      - api
+    ports:
+      - "${CLIENT_PORT:-4180}:3000"
+    restart: unless-stopped
+
+volumes:
+  db-data:

@@ -24,7 +24,7 @@ export const QuotesTable: React.FC<{
             {(!compact || !showCustomer) && <th>#</th>}
             {showCustomer && <th>Customer</th>}
             {(!compact || !showCustomer) && <th>Status</th>}
-            <th>Date</th>
+            {(!compact || showCustomer) && <th>Date</th>}
             <th className="num">Amount</th>
           </tr>
         </thead>
@@ -44,7 +44,9 @@ export const QuotesTable: React.FC<{
                   <Status status={quote.status} />
                 </td>
               )}
-              <td className="muted nowrap">{formatDate(quote.createdAt)}</td>
+              {(!compact || showCustomer) && (
+                <td className="muted nowrap">{formatDate(quote.createdAt)}</td>
+              )}
               <td className="num">{formatMoney(quote.totalCents)}</td>
             </tr>
           ))}

@@ -18,6 +18,7 @@ import {
 } from "@components/ui";
 import { NotesTable } from "@components/Lists";
 import useApi from "@hooks/useApi";
+import { useAuth } from "@context/AuthContext";
 import api, { errorMessage, fieldErrors } from "@services/api";
 import type { Note, User } from "@typeDefs/api";
 
@@ -30,8 +31,9 @@ export const NOTE_CATEGORIES = [
 ];
 
 const Notes: React.FC = () => {
-  const notes = useApi<Note[]>("/notes?limit=30");
-  const users = useApi<User[]>("/users?type=customer,prospect");
+  const sales = useAuth().user?.type === "sales";
+  const notes = useApi<Note[]>(sales ? "/notes?limit=30" : null);
+  const users = useApi<User[]>(sales ? "/users?type=customer,prospect" : null);
   const [targetId, setTargetId] = useState("");
   const [type, setType] = useState("");
   const [content, setContent] = useState("");

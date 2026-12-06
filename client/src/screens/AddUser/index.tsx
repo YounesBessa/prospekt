@@ -13,16 +13,20 @@ import {
 import { UserList } from "@components/Lists";
 import UserForm from "@components/UserForm";
 import useApi from "@hooks/useApi";
+import { useAuth } from "@context/AuthContext";
 import api from "@services/api";
 import type { User } from "@typeDefs/api";
 
 interface Created {
   user: User;
-  email: "sent" | "disabled" | "skipped";
+  email: "sent" | "disabled" | "failed" | "skipped";
 }
 
 const AddUser: React.FC = () => {
-  const latest = useApi<User[]>("/users?type=customer,prospect&limit=8");
+  const sales = useAuth().user?.type === "sales";
+  const latest = useApi<User[]>(
+    sales ? "/users?type=customer,prospect&limit=8" : null
+  );
   const [created, setCreated] = useState<Created | null>(null);
 
   return (
@@ -45,6 +49,8 @@ const AddUser: React.FC = () => {
                 {created.user.company ?? created.user.name} was added as a{" "}
                 {created.user.type}.
                 {created.email === "sent" && " A welcome e-mail was sent."}
+                {created.email === "failed" &&
+                  " The welcome e-mail could not be sent."}
                 {created.email === "disabled" &&
                   " The welcome e-mail was not sent: e-mails are disabled in the demo."}
               </Alert>

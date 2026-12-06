@@ -13,6 +13,7 @@ import {
 } from "@components/ui";
 import { UserList } from "@components/Lists";
 import useApi from "@hooks/useApi";
+import { useAuth } from "@context/AuthContext";
 import type { User } from "@typeDefs/api";
 
 const matches = (user: User, query: string) =>
@@ -21,8 +22,9 @@ const matches = (user: User, query: string) =>
     .some((v) => v!.toLowerCase().includes(query.toLowerCase()));
 
 const Users: React.FC = () => {
+  const sales = useAuth().user?.type === "sales";
   const { data, error, loading } = useApi<User[]>(
-    "/users?type=customer,prospect"
+    sales ? "/users?type=customer,prospect" : null
   );
   const [query, setQuery] = useState("");
   const filtered = (data ?? []).filter((u) => matches(u, query));
