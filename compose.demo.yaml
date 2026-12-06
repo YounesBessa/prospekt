@@ -6,7 +6,7 @@ name: prospekt-demo
 
 services:
   database:
-    image: mariadb:11.8
+    image: mariadb:13.1
     environment:
       MARIADB_DATABASE: prospekt
       MARIADB_USER: prospekt
