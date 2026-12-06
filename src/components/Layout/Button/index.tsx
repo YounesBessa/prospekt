@@ -1,4 +1,3 @@
-import React from "react";
 import styled from "styled-components";
 
 const Button = styled((props) => {
@@ -22,7 +21,7 @@ const Button = styled((props) => {
   text-align: center;
   line-height: 30px;
   transition: background-color 0.25s ease-out;
-  :hover {
+  &:hover {
     background-color: #f86716;
   }
 `;

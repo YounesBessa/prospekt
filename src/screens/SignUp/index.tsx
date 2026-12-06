@@ -153,7 +153,7 @@ const CompanyInfo = styled.div`
   align-items: flex-end;
   justify-content: space-between;
   margin-top: 40px;
-  :not(:nth-of-type(2)) {
+  &:not(:nth-of-type(2)) {
     margin-top: 53px;
   }
 `;
@@ -162,9 +162,9 @@ const FormGroup = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  :not(:first-child) {
+  &:not(:first-child) {
     margin-top: 53px;
-    :after {
+    &:after {
       content: "";
       position: absolute;
       bottom: -12px;
@@ -181,7 +181,7 @@ const FormGroupVariant = styled.div`
   display: flex;
   flex-direction: column;
   width: 183px;
-  :after {
+  &:after {
     content: "";
     position: absolute;
     bottom: -12px;
@@ -218,7 +218,7 @@ const Radio = styled.div`
   padding: 12px 16px;
   border-radius: 4px;
   border: 1px solid transparent;
-  :has(${RadioInput}:checked) {
+  &:has(${RadioInput}:checked) {
     border-color: ${({ theme }) => theme.colors.primary1};
   }
 `;

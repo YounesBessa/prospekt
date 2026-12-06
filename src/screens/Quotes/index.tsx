@@ -319,13 +319,13 @@ const ContainerRow = styled.div`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }
@@ -338,13 +338,13 @@ const ContainerRow2 = styled.div`
   max-height: 180px;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }
@@ -594,7 +594,7 @@ const AddRowContainer = styled.span`
   font-size: ${({ theme }) => theme.size.medium};
   font-weight: ${({ theme }) => theme.weight.medium};
   color: ${({ theme }) => theme.colors.greyscale1};
-  ::before {
+  &::before {
     content: "+";
     width: 24px;
     height: 24px;

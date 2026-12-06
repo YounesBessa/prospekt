@@ -37,6 +37,8 @@ const Sidebar: React.FC = () => {
   }
   const mount = true;
   useEffect(() => {
+    // The role cookie only exists in the browser, so it is read after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getCookie();
   }, [mount]);
 
@@ -177,7 +179,7 @@ const NavLink = styled(Link)<{ active: boolean }>`
   align-items: center;
   gap: 20px;
   opacity: ${({ active }) => (active ? 1 : 0.5)};
-  :not(:first-child) {
+  &:not(:first-child) {
     padding-top: 20px;
   }
 `;

@@ -1,5 +1,6 @@
 import { APP } from "@constants/main";
-import { NextSeo } from "next-seo";
+import NextHead from "next/head";
+import { generateNextSeo } from "next-seo/pages";
 import { useRouter } from "next/router";
 
 interface Props {
@@ -38,49 +39,51 @@ const Head: React.FC<Props> = ({
     : [];
 
   return (
-    <NextSeo
-      title={finalTitle}
-      description={description}
-      openGraph={{
+    <NextHead>
+      {generateNextSeo({
         title: finalTitle,
         description: description,
-        site_name: APP.NAME,
-        images: [
+        openGraph: {
+          title: finalTitle,
+          description: description,
+          site_name: APP.NAME,
+          images: [
+            {
+              url: finalThumbnailUrl,
+              alt: finalTitle,
+              type: "image/jpeg",
+            },
+          ],
+        },
+        twitter: {
+          handle: "@onruntime",
+          site: "@onruntime",
+          cardType: "summary_large_image",
+        },
+        languageAlternates: [
+          ...languageAlternates,
           {
-            url: finalThumbnailUrl,
-            alt: finalTitle,
-            type: "image/jpeg",
+            hrefLang: "x-default",
+            href: `${APP.URL}${asPath}`,
           },
         ],
-      }}
-      twitter={{
-        handle: "@onruntime",
-        site: "@onruntime",
-        cardType: "summary_large_image",
-      }}
-      languageAlternates={[
-        ...languageAlternates,
-        {
-          hrefLang: "x-default",
-          href: `${APP.URL}${asPath}`,
-        },
-      ]}
-      additionalMetaTags={[
-        {
-          property: "keywords",
-          content: `onruntime, studio, ${
-            keywords ? `, ${keywords.join(", ").toLowerCase()}` : ""
-          }`,
-        },
-        {
-          name: "viewport",
-          content:
-            "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=0",
-        },
-      ]}
-      noindex={noIndex}
-      nofollow={noFollow}
-    />
+        additionalMetaTags: [
+          {
+            property: "keywords",
+            content: `onruntime, studio, ${
+              keywords ? `, ${keywords.join(", ").toLowerCase()}` : ""
+            }`,
+          },
+          {
+            name: "viewport",
+            content:
+              "width=device-width, initial-scale=1, maximum-scale=5, user-scalable=0",
+          },
+        ],
+        noindex: noIndex,
+        nofollow: noFollow,
+      })}
+    </NextHead>
   );
 };
 

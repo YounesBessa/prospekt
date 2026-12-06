@@ -259,13 +259,13 @@ const Form = styled.form`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }
@@ -284,7 +284,7 @@ const CompanyInfo = styled.div`
   width: calc(100% - 8px);
   gap: 32px;
   margin-top: 32px;
-  :not(:nth-of-type(2)) {
+  &:not(:nth-of-type(2)) {
     margin-top: 45px;
   }
 `;
@@ -294,9 +294,9 @@ const FormGroup = styled.div`
   display: flex;
   width: calc(100% - 8px);
   flex-direction: column;
-  :not(:first-child) {
+  &:not(:first-child) {
     margin-top: 45px;
-    :after {
+    &:after {
       content: "";
       position: absolute;
       bottom: -12px;
@@ -313,7 +313,7 @@ const FormGroupVariant = styled.div`
   display: flex;
   flex-direction: column;
   width: 183px;
-  :after {
+  &:after {
     content: "";
     position: absolute;
     bottom: -12px;
@@ -352,7 +352,7 @@ const Radio = styled.div`
   padding: 12px 16px;
   border-radius: 4px;
   border: 1px solid transparent;
-  :has(${RadioInput}:checked) {
+  &:has(${RadioInput}:checked) {
     border-color: ${({ theme }) => theme.colors.primary1};
   }
 `;
@@ -459,13 +459,13 @@ const ContainerRow = styled.div`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }

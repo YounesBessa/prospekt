@@ -24,6 +24,8 @@ const History: React.FC = () => {
   }
   const mount = true;
   useEffect(() => {
+    // The role cookie only exists in the browser, so it is read after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getCookie();
     // TODO: the history table below still uses static mock data.
     axios
@@ -510,13 +512,13 @@ const ContainerRow = styled.div`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }

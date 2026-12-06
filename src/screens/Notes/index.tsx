@@ -285,13 +285,13 @@ const ContainerRow = styled.div`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }
@@ -352,13 +352,13 @@ const NotesContainer = styled.div`
 const Form = styled.form`
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }

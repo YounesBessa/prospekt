@@ -1,5 +1,3 @@
-/* eslint-disable react/display-name */
-/* eslint-disable @next/next/no-document-import-in-page */
 import Document, {
   DocumentContext,
   DocumentInitialProps,
@@ -39,7 +37,7 @@ export default class MyDocument extends Document {
     }
   }
 
-  render(): JSX.Element {
+  render(): React.JSX.Element {
     return (
       <Html>
         <Head>
@@ -47,7 +45,7 @@ export default class MyDocument extends Document {
           <link
             rel="preconnect"
             href="https://fonts.gstatic.com"
-            crossOrigin="true"
+            crossOrigin="anonymous"
           />
           <link
             rel="stylesheet"

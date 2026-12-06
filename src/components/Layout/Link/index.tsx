@@ -7,14 +7,15 @@ interface Props extends Omit<LinkProps, "href"> {
   className?: string;
   children: React.ReactNode;
   href?: string | UrlObject;
-  as?: any;
+  as?: LinkProps["as"];
   locale?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- extra props are forwarded to the anchor
   [key: string]: any;
 }
 
 const Link = React.forwardRef<HTMLAnchorElement, Props>(
   ({ children, className, href, as, locale, ...rest }, ref) => {
-    const isString = (x: any) => {
+    const isString = (x: unknown) => {
       return Object.prototype.toString.call(x) === "[object String]";
     };
 

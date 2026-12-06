@@ -22,6 +22,8 @@ const Dashboard: React.FC = () => {
   }
   const mount = true;
   useEffect(() => {
+    // The role cookie only exists in the browser, so it is read after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getCookie();
   }, [mount]);
   return (
@@ -759,13 +761,13 @@ const ContainerRow = styled.div`
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  ::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     width: 4px;
   }
-  ::-webkit-scrollbar-track {
+  &::-webkit-scrollbar-track {
     border-radius: 2px;
   }
-  ::-webkit-scrollbar-thumb {
+  &::-webkit-scrollbar-thumb {
     background-color: #494a57;
     border-radius: 2px;
   }
@@ -800,7 +802,7 @@ const SecondContent = styled.span`
     position: relative;
     padding-left: 20px;
     color: ${({ theme }) => theme.colors.status1};
-    ::before {
+    &::before {
       content: "";
       position: absolute;
       left: 0;
@@ -816,7 +818,7 @@ const SecondContent = styled.span`
     position: relative;
     padding-left: 20px;
     color: ${({ theme }) => theme.colors.status2};
-    ::before {
+    &::before {
       content: "";
       position: absolute;
       left: 0;
@@ -832,7 +834,7 @@ const SecondContent = styled.span`
     position: relative;
     padding-left: 20px;
     color: ${({ theme }) => theme.colors.status3};
-    ::before {
+    &::before {
       content: "";
       position: absolute;
       left: 0;

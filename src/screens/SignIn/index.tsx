@@ -147,10 +147,10 @@ const FormGroup = styled.div`
   position: relative;
   display: flex;
   flex-direction: column;
-  :not(:first-child) {
+  &:not(:first-child) {
     margin-top: 53px;
   }
-  :after {
+  &:after {
     content: "";
     position: absolute;
     bottom: -12px;

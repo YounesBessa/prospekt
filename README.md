@@ -34,11 +34,16 @@ Other team members built the sidebar, dashboard, users, quotes, invoices, histor
 
 ## Tech stack
 
-- [Next.js 13](https://nextjs.org/) (pages router) + React 18 + TypeScript
-- [styled-components](https://styled-components.com/) 5
-- axios, next-seo, Remix Icon
-- ESLint + Prettier, GitHub Actions (lint + build), Dockerfile
+- [Next.js 16](https://nextjs.org/) (pages router, Turbopack) + React 19 + TypeScript 6
+- [styled-components](https://styled-components.com/) 6
+- axios 1, next-seo 7, Remix Icon 4
+- ESLint 10 (flat config, `eslint-config-next`) + Prettier 3, GitHub Actions (lint, type-check, build), Dockerfile
 - Bootstrapped from the onRuntime `next-boilerplate`
+
+The dependencies were upgraded in December 2026 from the original 2023 stack
+(Next.js 13, React 18, TypeScript 4.9, styled-components 5, ESLint 8, Node 14 Docker image).
+UI and behaviour are unchanged; `npm audit` reports 0 vulnerabilities.
+TypeScript stays on 6.0 because Next.js 16 and typescript-eslint do not support the native TypeScript 7 compiler yet.
 
 ## Project structure
 
@@ -63,19 +68,36 @@ Copy `.env.example` to `.env.local` if your API does not run on the default URL.
 
 ## Getting started
 
-Requirements: Node.js 16+ and Yarn 1.
+Requirements: Node.js 20.9+ (Node 24 or 26 LTS recommended) and npm.
 
 ```bash
-yarn install --frozen-lockfile
-yarn dev          # http://localhost:3000
+npm ci
+npm run dev                # http://localhost:3000
 ```
 
 Other scripts:
 
 ```bash
-yarn build && yarn start   # production build
-yarn lint
-yarn docker:build && yarn docker:run
+npm run build && npm start # production build
+npm run lint               # ESLint
+npm run type-check         # next typegen + tsc --noEmit
+```
+
+## Docker
+
+The `Dockerfile` is a multi-stage build on `node:26-alpine` (current Node.js LTS). The final
+image only contains production dependencies and runs as a non-root user.
+
+```bash
+npm run docker:build       # docker build . -t prospekt-client
+npm run docker:run         # docker run -p 3000:3000 prospekt-client
+```
+
+`.env*` files are not copied into the image. `NEXT_PUBLIC_API_URL` is inlined at build time, so pass
+it as a build argument if your API is not on the default URL:
+
+```bash
+docker build . -t prospekt-client --build-arg NEXT_PUBLIC_API_URL=http://my-api:8000
 ```
 
 Open `/signin` and click **Log as Sales** (or **Log as Customer**) to enter the dashboard.
