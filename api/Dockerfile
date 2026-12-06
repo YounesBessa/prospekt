@@ -1,7 +1,7 @@
 # Prospekt API: Symfony 7.4 on PHP 8.4 + Apache.
 FROM composer:2 AS composer
 
-FROM php:8.4-apache
+FROM php:8.6-apache
 
 RUN apt-get update -qq \
     && apt-get install -qy --no-install-recommends libicu-dev libzip-dev unzip \
