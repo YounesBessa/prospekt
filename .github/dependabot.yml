@@ -1,9 +1,17 @@
-# Dependabot: monthly version updates, minor and patch grouped into one PR.
+# Dependabot: monthly version updates, minor and patch grouped into one PR per ecosystem.
 # Security updates are opened as soon as an advisory is published (enabled in the repo settings).
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/"
+    directory: "/client"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "composer"
+    directory: "/api"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
@@ -11,13 +19,20 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/client"
+      - "/api"
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
