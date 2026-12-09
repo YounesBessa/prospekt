@@ -23,7 +23,7 @@ A small CRM for sales teams: follow prospects and customers, build quotes line b
 
 ## Tech stack
 
-**PHP 8.4 · Symfony 7.4 LTS · Doctrine ORM 3 · MariaDB 11.8 · Next.js 16 · React 19 · TypeScript · styled-components**
+**PHP 8.4 · Symfony 7.4 LTS · Doctrine ORM 3 · MariaDB 12.3 · Next.js 16 · React 19 · TypeScript · styled-components**
 
 ## Run it locally
 
