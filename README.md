@@ -2,7 +2,7 @@
 
 A small CRM for sales teams: follow prospects and customers, build quotes line by line, turn them into invoices and log every call, e-mail and meeting.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://prospekt.demo.younesbessa.com (demo account in “Run it locally”, data resets nightly)
 
 ![Prospekt dashboard](docs/screenshots/dashboard.png)
 
