@@ -8,6 +8,8 @@ services:
   database:
     image: mariadb:12.3
     environment:
+      # Upgrades the system tables when an existing volume comes from an older MariaDB
+      MARIADB_AUTO_UPGRADE: "1"
       MARIADB_DATABASE: prospekt
       MARIADB_USER: prospekt
       MARIADB_PASSWORD: ${DB_PASSWORD:-prospekt}
