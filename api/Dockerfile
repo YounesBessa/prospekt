@@ -3,9 +3,11 @@ FROM composer:2 AS composer
 
 FROM php:8.4-apache
 
+# OPcache is built into PHP 8.5+ (installing it there fails), so only install it on older versions.
 RUN apt-get update -qq \
     && apt-get install -qy --no-install-recommends libicu-dev libzip-dev unzip \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl opcache zip \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql intl zip \
+    && if php -r 'exit(PHP_VERSION_ID < 80500 ? 0 : 1);'; then docker-php-ext-install opcache; fi \
     && rm -rf /var/lib/apt/lists/* \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     # variables_order=EGPCS exposes the container environment (APP_SECRET, DATABASE_URL...)
